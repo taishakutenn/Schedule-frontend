@@ -22,15 +22,17 @@ export function Modal({ isOpen, onClose, children, size = "medium", title = "М�
   if (!isOpen) return null;
 
   return (
-    <div className="modal">
-      <div className={`modal__window modal__window--${size}`} ref={modalRef}>
-        <div className="modal__header">
-          <span className="modal__title">{title}</span>
-          <button type="button" className="modal__close" onClick={onClose} aria-label="Закрыть">
-            ×
-          </button>
+    <div className="exceptedModal">
+      <div className="modal">
+        <div className={`modal__window modal__window--${size}`} ref={modalRef}>
+          <div className="modal__header">
+            <span className="modal__title">{title}</span>
+            <button type="button" className="modal__close" onClick={onClose} aria-label="Закрыть">
+              ×
+            </button>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
     </div>
   );

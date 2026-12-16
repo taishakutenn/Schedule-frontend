@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { getTableConfig, API_URI } from "../components/HandbookTable/tableConfig.js";
+import { getTableConfig } from "../configs/handbooksConfig.js";
+
+import handbooksApi from "../api/handbooks.js";
 
 const DEFAULT_PAGE_INDEX = 1; // Начальная страница для каждого хендбука
 const DEFAULT_PAGE_SIZE = 20; // Размер записей на одной странице хенбуков
@@ -38,6 +40,7 @@ const buildUrl = (endpoint, API_URI, pagination) => {
 export function useHandbookData({ handbookName, pagination = DEFAULT_PAGINATION }) {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   // Запрос только к текущему выбранному хендбуку
   const config = useMemo(() => {
@@ -53,28 +56,40 @@ export function useHandbookData({ handbookName, pagination = DEFAULT_PAGINATION 
       return;
     }
 
-    const controller = new AbortController();
-
-    const url = buildUrl(config.endpoint, API_URI, pagination);
-    fetch(url, { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((result) => {
-        setData(result);
+    async function fetchHandbookData() {
+      try {
+        const response = await handbooksApi.getAll(handbookName);
+        console.log(response);
+        setData(response);
         setIsLoading(false);
-      })
-      .catch((err) => {
-        if (err.name === "AbortError") {
-          return;
-        }
-      });
+      } catch (err) {
+        setIsLoading(false);
+        setError(err);
+      }
+    }
 
-    return () => controller.abort();
+    fetchHandbookData();
+
+    // const url = buildUrl(config.baseUrl, API_URI, pagination);
+    // fetch(url, { signal: controller.signal })
+    //   .then((response) => {
+    //     if (!response.ok) {
+    //       throw new Error(`HTTP error! status: ${response.status}`);
+    //     }
+    //     return response.json();
+    //   })
+    //   .then((result) => {
+    //     setData(result);
+    //     setIsLoading(false);
+    //   })
+    //   .catch((err) => {
+    //     if (err.name === "AbortError") {
+    //       return;
+    //     }
+    //   });
+
+    // return () => controller.abort();
   }, [config, handbookName, pagination]);
 
-  return { data, isLoading };
+  return { data, isLoading, error };
 }

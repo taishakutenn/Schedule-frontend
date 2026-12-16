@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { HandbookManager } from "../../components/HandbookManager/HandbookManager";
 import { HandbookMenu } from "../../components/HandbookMenu/HandbookMenu";
-import { getHandbookNames } from "../../components/HandbookTable/tableConfig";
+import { getHandbookNames } from "../../configs/handbooksConfig";
 
 const handbookNames = getHandbookNames();
 

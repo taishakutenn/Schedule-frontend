@@ -1,10 +1,17 @@
-// Конфигурации хендбуков
-export const API_URI = "http://127.0.0.1:8000";
+// isId - Является ли поле id-шником для записи
+// isRequired - Является ли поле обязательным при создании/обновлении
+// type - Тип поля, который будет рисоваться в форме (text, select, boolean)
+// isEditable - Можно ли изменять это поле при обновлении данных
+
+// filtersParams - Query-параметры фильтрации GET-запроса всех сущностей (помимо page и limit)
+//   name - Имя query-параметра, как его ждёт API
+//   label - Подпись фильтра в UI
 
 // Конфиг хендбука Кабинеты
 const cabinetsConfig = {
-  endpoint: "/cabinet/search/all",
+  baseUrl: "/cabinets",
   tableLabel: "Кабинеты",
+  filtersParams: [{ name: "buildingNumber", label: "Номер корпуса" }],
   fields: {
     id: { label: "id", isId: true, isRequired: true },
     number: { label: "Номер кабинета", isId: false, isRequired: true },
@@ -16,7 +23,7 @@ const cabinetsConfig = {
 
 // Конфиг хендбука Преподавательские категории
 const teacherCategoriesConfig = {
-  endpoint: "/teacher-category/search/all",
+  baseUrl: "/teachers-categories",
   tableLabel: "Категории преподавателей",
   fields: {
     name: { label: "Название", isId: true, isRequired: true },
@@ -25,7 +32,7 @@ const teacherCategoriesConfig = {
 
 // Конфиг хендбука Преподаватели
 const teachersConfig = {
-  endpoint: "/teacher/search/all",
+  baseUrl: "/teachers",
   tableLabel: "Преподаватели",
   fields: {
     id: { label: "id", isId: true, isRequired: true },
@@ -40,17 +47,17 @@ const teachersConfig = {
 
 // Конфиг хендбука Формы оплаты
 const paymentFormsConfig = {
-  endpoint: "/payment-form/search/all",
+  baseUrl: "/payment-forms",
   tableLabel: "Формы оплаты",
   fields: {
     name: { label: "Название формы оплаты", isId: true, isRequired: true },
-    isStateFunded: { label: "Бюджетная форма оплаты", isId: false, isRequired: true },
+    isStateFunded: { label: "Бюджетная форма оплаты", isId: false, isRequired: true, type: "boolean" },
   },
 };
 
 // Конфиг хендбука Специальности
 const specialtiesConfig = {
-  endpoint: "/specialty/search/all",
+  baseUrl: "/specialties",
   tableLabel: "Специальности",
   fields: {
     code: { label: "Код специальности", isId: true, isRequired: true },
@@ -60,45 +67,46 @@ const specialtiesConfig = {
 
 // Конфиг хендбука Корпуса
 const buildingsConfig = {
-  endpoint: "/building/search/all",
+  baseUrl: "/buildings",
   tableLabel: "Корпуса",
   fields: {
     number: { label: "Номер корпуса", isId: true, isRequired: true },
     city: { label: "Город", isId: false, isRequired: false },
     address: { label: "Адрес", isId: false, isRequired: false },
-    isActive: { label: "Активен ли корпус", isId: false, isRequired: false },
+    isActive: { label: "Активен ли корпус", isId: false, isRequired: false, type: "boolean" },
   },
 };
 
 // Конфиг хендбука Аттестации
 const certificationsConfig = {
-  endpoint: "/certification/search/all",
+  baseUrl: "/certifications",
   tableLabel: "Формы аттестации",
   fields: {
     subjectId: { label: "ID дисциплины", isId: true, isRequired: true },
-    credit: { label: "Зачёт", isId: false, isRequired: true },
-    differentiatedCredit: { label: "Дифференцированный зачёт", isId: false, isRequired: true },
-    courseProject: { label: "Курсовой проект", isId: false, isRequired: true },
-    courseWork: { label: "Курсовая работа", isId: false, isRequired: true },
-    controlWork: { label: "Контрольная работа", isId: false, isRequired: true },
-    otherForm: { label: "Другие формы аттестации", isId: false, isRequired: true },
+    credit: { label: "Зачёт", isId: false, isRequired: true, type: "boolean" },
+    differentiatedCredit: { label: "Дифференцированный зачёт", isId: false, isRequired: true, type: "boolean" },
+    courseProject: { label: "Курсовой проект", isId: false, isRequired: true, type: "boolean" },
+    courseWork: { label: "Курсовая работа", isId: false, isRequired: true, type: "boolean" },
+    controlWork: { label: "Контрольная работа", isId: false, isRequired: true, type: "boolean" },
+    otherForm: { label: "Другие формы аттестации", isId: false, isRequired: true, type: "boolean" },
   },
 };
 
 // Конфиг хендбука Типы занятий
 const classSessionTypesConfig = {
-  endpoint: "/class-session-type/search/all",
+  baseUrl: "/class-sessions-types",
   tableLabel: "Типы занятий",
   fields: {
     name: { label: "Название", isId: true, isRequired: true },
-    isStream: { label: "Потоковое занятие", isId: false, isRequired: true },
+    isStream: { label: "Потоковое занятие", isId: false, isRequired: true, type: "boolean" },
   },
 };
 
 // Конфиг хендбука Группы
 const groupsConfig = {
-  endpoint: "/group/search/all",
+  baseUrl: "/groups",
   tableLabel: "Группы",
+  filtersParams: [{ name: "specialtyCode", label: "Код специальности" }],
   fields: {
     name: { label: "Название группы", isId: true, isRequired: true },
     yearAdmission: { label: "Год поступления", isId: false, isRequired: true },
@@ -111,8 +119,9 @@ const groupsConfig = {
 
 // Конфиг хендбука Учебные планы
 const plansConfig = {
-  endpoint: "/plan/search/all",
+  baseUrl: "/plans",
   tableLabel: "Учебные планы",
+  filtersParams: [{ name: "specialtyCode", label: "Код специальности" }],
   fields: {
     id: { label: "id", isId: true, isRequired: true },
     year: { label: "Год учебного плана", isId: false, isRequired: true },
@@ -122,8 +131,9 @@ const plansConfig = {
 
 // Конфиг хендбука Семестры
 const semestersConfig = {
-  endpoint: "/semester/search/all",
+  baseUrl: "/semesters",
   tableLabel: "Семестры",
+  filtersParams: [{ name: "planId", label: "ID учебного плана" }],
   fields: {
     id: { label: "id", isId: true, isRequired: true },
     semesterNumber: { label: "Номер семестра", isId: false, isRequired: true },
@@ -149,10 +159,21 @@ export const tableConfigs = {
 };
 
 /**
+ * @typedef {Object} HandbookField
+ * @property {string} label - Подпись поля в таблице и форме
+ * @property {boolean} [isId] - Является ли поле идентификатором записи
+ * @property {boolean} [isRequired] - Обязательно ли поле при создании/обновлении
+ * @property {boolean} [isEditable] - Можно ли менять поле при обновлении (по умолчанию можно)
+ * @property {"text" | "select" | "boolean"} [type] - Тип контрола в форме (по умолчанию text)
+ * @property {string[]} [options] - Варианты для type="select"
+ */
+
+/**
  * @typedef {Object} HandbookConfig
  * @property {string} tableLabel
- * @property {string} endpoint
- * @property {Record<string, { label: string, isId?: boolean }>} fields
+ * @property {string} baseUrl
+ * @property {Record<string, HandbookField>} fields
+ * @property {{ name: string, label: string }[]} [filtersParams] - Query-параметры фильтрации
  */
 
 /** @returns {string[]} Список системных имён хендбуков */
@@ -181,6 +202,12 @@ export function getTableConfig(handbookName) {
  *  @param {string} handbookName
  */
 export const getTableFields = (handbookName) => getTableConfig(handbookName).fields;
+
+/**
+ * Возвращает query-параметры фильтрации хендбука (пустой массив, если их нет)
+ * @param {string} handbookName
+ */
+export const getFiltersParams = (handbookName) => getTableConfig(handbookName).filtersParams ?? [];
 
 /**
  * Возвращает имя ID-поля хендбука (или null)

@@ -8,24 +8,27 @@ import "./input.css";
  * @param {(event: any) => void} props.onChange - Колбек изменения значения
  * @param {string} [props.placeholder=""] - Плейсхолдер
  * @param {string} [props.type="text"] - Тип поля (text, password, email и др.)
+ * @param {"medium" | "large"} [props.size="medium"] - Размер поля
+ * @param {boolean} [props.disabled=false] - Флаг блокировки поля
  */
-export function Input({ value, onChange, placeholder = "", type = "text", ...props }) {
+export function Input({ value, onChange, placeholder = "", type = "text", size = "medium", disabled = false, ...props }) {
   // Очистка поля по крестику
   const handleClear = () => {
     onChange({ target: { value: "" } });
   };
 
   return (
-    <div className="input">
+    <div className={`input input--${size}`}>
       <input
         className="input__field"
         type={type}
         placeholder={placeholder}
         value={value}
         onChange={onChange}
+        disabled={disabled}
         {...props}
       />
-      {value && (
+      {value && !disabled && (
         <button type="button" className="input__clear" onClick={handleClear} aria-label="Очистить">
           ×
         </button>

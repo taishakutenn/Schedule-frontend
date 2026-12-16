@@ -1,0 +1,13 @@
+.confirm-modal {
+    display: flex;
+    flex-direction: column;
+}
+
+.confirm-modal__actions {
+    display: flex;
+    width: auto;
+    flex-direction: row;
+    gap: 15px;
+    margin-top: 30px;
+    margin-left: auto;
+}

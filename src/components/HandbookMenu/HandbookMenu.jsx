@@ -1,4 +1,4 @@
-import { getHandbookLabel } from "../HandbookTable/tableConfig";
+import { getHandbookLabel } from "../../configs/handbooksConfig";
 import "./handbookMenu.css";
 
 /**

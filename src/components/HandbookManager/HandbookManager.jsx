@@ -1,11 +1,12 @@
 import { useState, useMemo } from "react";
 import { useHandbookData } from "../../hooks/useHandbookData";
 import { HandbookTable } from "../HandbookTable/HandbookTable";
-import { Modal } from "../Modal/Modal";
+import { ConfirmModal } from "../Modal/ConfirmModal";
+import { HandbookFormModal } from "../Modal/HandbookFormModal";
 import { Input } from "../Input/Input";
 import Button from "../Button/Button";
 
-import { getIdFieldName } from "../HandbookTable/tableConfig";
+import { getIdFieldName } from "../../configs/handbooksConfig";
 
 import "./handbookManager.css";
 
@@ -25,8 +26,11 @@ export function HandbookManager({ handbookName }) {
   const [pagination, setPagination] = useState({ pageIndex: 1, pageSize: 20 });
   // Выделенная строка таблицы в формате TanStack
   const [rowSelection, setRowSelection] = useState({});
-  // Модалка
-  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Модальные окна
+  const [isModalDeleteOpen, setIsModalDeleteOpen] = useState(false);
+  // Режим формы записи: create/update, null - форма закрыта
+  const [formModalMode, setFormModalMode] = useState(null);
 
   // Данные с сервера
   const response = useHandbookData({ handbookName, pagination });
@@ -44,8 +48,16 @@ export function HandbookManager({ handbookName }) {
   );
 
   // Управление данными
-  const create = () => {
-    console.log("Запись создана");
+  const handleCreate = (values) => {
+    console.log("Запись создана", values);
+  };
+
+  const handleUpdate = (values) => {
+    console.log("Запись обновлена", values);
+  };
+
+  const handleDelete = () => {
+    console.log("Запись удалена", selectedRowId);
   };
 
   // Управление пагинацией
@@ -60,39 +72,57 @@ export function HandbookManager({ handbookName }) {
   return (
     <div className="handbook-manager">
       <div className="handbook-manager__toolbar">
-        <Button
-          btnRefName="exceptedButton"
-          onClick={() => {
-            (setIsModalOpen(true), console.log(selectedRow));
-          }}
-        >
+        <Button btnRefName="exceptedButton" onClick={() => setFormModalMode("create")}>
           Создать
         </Button>
-        <Button btnRefName="exceptedButton" disabled={!selectedRow}>
+        <Button btnRefName="exceptedButton" disabled={!selectedRow} onClick={() => setFormModalMode("update")}>
           Изменить
         </Button>
-        <Button btnRefName="exceptedButton" variant="danger" disabled={!selectedRow}>
+        <Button
+          btnRefName="exceptedButton"
+          variant="danger"
+          disabled={!selectedRow}
+          onClick={() => {
+            setIsModalDeleteOpen(true);
+          }}
+        >
           Удалить
         </Button>
         <Input placeholder="Поиск..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
       </div>
-
       <HandbookTable
         handbookName={handbookName}
         response={response}
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
       />
-
       <div className="handbook-manager__pagination">
         <Button onClick={handlePreviousPage}>{previousPageStr}</Button>
         <Button disabled={true}>{pagination.pageIndex}</Button>
         <Button onClick={handleNextPage}>{nextPageStr}</Button>
       </div>
 
-      <Modal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
-        <p>Данные модалки</p>
-      </Modal>
+      {/* Окно формы создания/редактирования записи */}
+      <HandbookFormModal
+        key={formModalMode + (selectedRowId ?? "")}
+        isOpen={formModalMode !== null}
+        onClose={() => setFormModalMode(null)}
+        onSubmit={formModalMode === "update" ? handleUpdate : handleCreate}
+        handbookName={handbookName}
+        mode={formModalMode ?? "create"}
+        data={formModalMode === "update" ? selectedRow : null}
+        title={formModalMode === "update" ? "Изменение записи" : "Создание записи"}
+      />
+
+      {/* Окно, вызываемое при удалении */}
+      <ConfirmModal
+        isOpen={isModalDeleteOpen}
+        onClose={() => setIsModalDeleteOpen(false)}
+        onConfirm={handleDelete}
+        title="Подтвердите удаление"
+      >
+        Вы уверены, что хотите удалить выбранную запись?
+      </ConfirmModal>
     </div>
   );
 }

@@ -1,0 +1,60 @@
+/* Форма записи хендбука */
+.handbook-form-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* Поле формы: лейбл над контролом */
+.handbook-form-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.handbook-form-modal__label {
+  color: var(--secondary-text-color);
+  font-size: var(--font-size-second);
+}
+
+/* Звёздочка обязательного поля */
+.handbook-form-modal__required {
+  margin-left: 2px;
+  color: var(--danger-color);
+}
+
+/* Поле с ошибкой: красная рамка у контрола */
+.handbook-form-modal__field--error .input__field,
+.handbook-form-modal__field--error .handbook-form-modal__select {
+  border-color: var(--danger-color);
+}
+
+/* Текст ошибки под полем */
+.handbook-form-modal__error {
+  color: var(--danger-color);
+  font-size: var(--font-size-second);
+}
+
+/* Общая ошибка сохранения (не привязана к полю) */
+.handbook-form-modal__common-error {
+  color: var(--danger-color);
+}
+
+/* Выпадающий список в стиле поля ввода */
+.handbook-form-modal__select {
+  width: 100%;
+  padding: 5px;
+  background-color: var(--surface-background-color);
+  border: 1px solid var(--surface-hover-color);
+  border-radius: 10px;
+  color: var(--primary-text-color);
+}
+
+/* Кнопки формы */
+.handbook-form-modal__actions {
+  display: flex;
+  flex-direction: row;
+  gap: 15px;
+  margin-top: 15px;
+  margin-left: auto;
+}

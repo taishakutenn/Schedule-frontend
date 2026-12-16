@@ -1,6 +1,6 @@
 import { useMemo, useCallback, useRef } from "react";
 import { useClickOutside } from "../../hooks/useClickOutside";
-import { getColumnDefs, getIdFieldName } from "./tableConfig";
+import { getColumnDefs, getIdFieldName } from "../../configs/handbooksConfig";
 import { columnVisibilityFeature, rowSelectionFeature, tableFeatures, useTable } from "@tanstack/react-table";
 
 import "./handbookTable.css";
@@ -38,11 +38,11 @@ export function HandbookTable({ handbookName, response: { data, isLoading }, row
 
   const clickOutsideRef = useRef(null); // Храним ссылку на объект dom, клик вне которого должен снять выделение
   useClickOutside(
-    clickOutsideRef,
+    clickOutsideRef, // Ссылка на ref
     () => {
-      table.resetRowSelection();
+      table.resetRowSelection(); // Сбрасываем выделение таблицы при клике вне неё
     },
-    ".exceptedButton",
+    ".exceptedButton, .exceptedModal", // Элементы с этими css-селекторами будут игнорироваться рефом
   );
 
   const isWideTable = columns.length > 3;
