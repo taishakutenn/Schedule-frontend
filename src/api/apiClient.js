@@ -1,4 +1,5 @@
 import axios from "axios";
+import { getValidationErrors } from "./validationErrors.js";
 import { ScheduleApiConfig } from "../configs/ScheduleApiConfig";
 
 // Функция для извлечения ошибки из ответа axios
@@ -6,7 +7,7 @@ const getServerErrorMessage = (data) => {
   const detail = data?.detail;
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail)) return detail.map((item) => item.msg).join("; ");
-  return null;
+  return data?.error?.message ?? null;
 };
 
 // Функция для нормализации ошибки
@@ -16,6 +17,9 @@ const normalizeApiError = (error) => {
     const normalized = new Error(message);
     normalized.status = error.response.status;
     normalized.data = error.response.data;
+    const { fieldErrors, commonErrors } = getValidationErrors(error.response.data);
+    normalized.fieldErrors = fieldErrors;
+    normalized.commonErrors = commonErrors;
     return normalized;
   }
 

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Button from "../Button/Button";
 import { Modal } from "./Modal";
 import "./confirmModal.css";
@@ -8,7 +9,7 @@ import "./confirmModal.css";
  * @param {Object} props
  * @param {boolean} props.isOpen - Флаг, обозначающий, открыто ли окно
  * @param {() => void} props.onClose - Колбек-функция для закрытия окна
- * @param {() => void} props.onConfirm - Колбек-функция, вызываемая при подтверждении
+ * @param {() => (void | Promise<void>)} props.onConfirm - Действие при подтверждении
  * @param {"small" | "medium" | "large"} [props.size="medium"] - Размер окна
  * @param {string} [props.title="Окно подтверждения"] - Заголовок окна
  * @param {string} [props.confirmText="Да"] - Текст кнопки подтверждения
@@ -27,21 +28,40 @@ export function ConfirmModal({
   confirmVariant = "danger",
   children,
 }) {
-  // Подтверждение выполняет действие и закрывает окно
-  const handleConfirm = () => {
-    onConfirm();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState(null);
+
+  const handleClose = () => {
+    if (isSubmitting) return;
+    setError(null);
     onClose();
   };
 
+  // Закрываем окно только после успешного ответа сервера.
+  const handleConfirm = async () => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setError(null);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (err) {
+      setError(err?.message ?? "Не удалось выполнить действие");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size={size} title={title}>
+    <Modal isOpen={isOpen} onClose={handleClose} size={size} title={title}>
       <div className="confirm-modal">
         {children}
+        {error && <p className="confirm-modal__error" role="alert">{error}</p>}
         <div className="confirm-modal__actions">
-          <Button variant={confirmVariant} onClick={handleConfirm}>
-            {confirmText}
+          <Button variant={confirmVariant} onClick={handleConfirm} disabled={isSubmitting}>
+            {isSubmitting ? "Выполняется…" : confirmText}
           </Button>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>
             {cancelText}
           </Button>
         </div>

@@ -45,7 +45,10 @@ export function HandbookFormModal({
   size = "medium",
   title = "Форма записи",
 }) {
-  const fields = getTableFields(handbookName);
+  // Скрытые поля не участвуют ни в форме, ни в валидации, ни в payload
+  const fields = Object.fromEntries(
+    Object.entries(getTableFields(handbookName)).filter(([, field]) => field.isVisible !== false),
+  );
 
   // Начальные значения полей: из data для update, пустые для create
   const [values, setValues] = useState(() =>
@@ -57,6 +60,10 @@ export function HandbookFormModal({
   // Общая ошибка сохранения, не привязанная к полю
   const [commonError, setCommonError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleClose = () => {
+    if (!isSubmitting) onClose();
+  };
 
   // Изменение значения одного поля; ошибка поля сбрасывается при правке
   const handleFieldChange = (fieldName) => (newValue) => {
@@ -72,6 +79,7 @@ export function HandbookFormModal({
   // Сохранение: сначала проверка обязательных полей, затем onSubmit.
   // Окно закрывается только при успешном сохранении
   const handleSubmit = async () => {
+    if (isSubmitting) return;
     const requiredErrors = getRequiredErrors(fields, values);
     if (Object.keys(requiredErrors).length > 0) {
       setErrors(requiredErrors);
@@ -80,13 +88,21 @@ export function HandbookFormModal({
 
     setIsSubmitting(true);
     setCommonError(null);
+    setErrors({});
     try {
       await onSubmit(buildPayload(fields, values));
       onClose();
     } catch (error) {
-      if (error?.fieldErrors) {
-        setErrors(error.fieldErrors);
-      } else {
+      const fieldErrors = Object.entries(error?.fieldErrors ?? {});
+      const visibleErrors = fieldErrors.filter(([name]) => Object.hasOwn(fields, name));
+      setErrors(Object.fromEntries(visibleErrors));
+      const commonMessages = [
+        ...(error?.commonErrors ?? []),
+        ...fieldErrors.filter(([name]) => !Object.hasOwn(fields, name)).map(([, message]) => message),
+      ];
+      if (commonMessages.length) {
+        setCommonError(commonMessages.join("; "));
+      } else if (!visibleErrors.length) {
         setCommonError(error?.message ?? "Не удалось сохранить запись");
       }
     } finally {
@@ -95,7 +111,7 @@ export function HandbookFormModal({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size={size} title={title}>
+    <Modal isOpen={isOpen} onClose={handleClose} size={size} title={title}>
       <div className="handbook-form-modal">
         {Object.entries(fields).map(([fieldName, field]) => (
           <label
@@ -111,7 +127,7 @@ export function HandbookFormModal({
               field,
               value: values[fieldName],
               onChange: handleFieldChange(fieldName),
-              disabled: isFieldDisabled(field, mode),
+              disabled: isSubmitting || isFieldDisabled(field, mode),
             })}
             {errors[fieldName] && <p className="handbook-form-modal__error">{errors[fieldName]}</p>}
           </label>
@@ -121,7 +137,7 @@ export function HandbookFormModal({
           <Button onClick={handleSubmit} disabled={!isFormFilled(fields, values) || isSubmitting}>
             Сохранить
           </Button>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={handleClose} disabled={isSubmitting}>
             Отмена
           </Button>
         </div>

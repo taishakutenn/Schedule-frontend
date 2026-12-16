@@ -1,4 +1,5 @@
 import { Input } from "../Input/Input";
+import { Select } from "../Select/Select";
 
 /**
  * Реестр рендереров полей формы по типу поля из конфига хендбука.
@@ -16,21 +17,16 @@ export const fieldRenderers = {
     <Input size="large" value={value} onChange={(event) => onChange(event.target.value)} disabled={disabled} />
   ),
 
-  // Выпадающий список, варианты берутся из field.options
+  // Выпадающий список: статические field.options или динамический field.optionsSource
   select: ({ field, value, onChange, disabled }) => (
-    <select
+    <Select
       className="handbook-form-modal__select"
+      options={field.options}
+      optionsSource={field.optionsSource ?? null}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
+      onChange={onChange}
       disabled={disabled}
-    >
-      <option value="">Не выбрано</option>
-      {(field.options ?? []).map((option) => (
-        <option key={option} value={option}>
-          {option}
-        </option>
-      ))}
-    </select>
+    />
   ),
 
   // Флаг "да/нет"

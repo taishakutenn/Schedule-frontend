@@ -3,6 +3,11 @@
     flex-direction: column;
 }
 
+.confirm-modal__error {
+    color: var(--danger-color);
+    margin-top: 15px;
+}
+
 .confirm-modal__actions {
     display: flex;
     width: auto;

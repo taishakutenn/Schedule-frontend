@@ -1,3 +1,8 @@
+/* Закрытая модалка возвращает null, поэтому .modal есть только у открытой. */
+body:has(.modal) {
+    overflow: hidden;
+}
+
 /* Затемняющий фон на весь экран */
 .modal {
     position: fixed;
@@ -27,6 +32,7 @@
     -webkit-backdrop-filter: blur(12px);
     color: var(--primary-text-color);
     overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 /* Размеры окна */

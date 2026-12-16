@@ -5,6 +5,7 @@ import { ConfirmModal } from "../Modal/ConfirmModal";
 import { HandbookFormModal } from "../Modal/HandbookFormModal";
 import { Input } from "../Input/Input";
 import Button from "../Button/Button";
+import handbooksApi from "../../api/handbooks";
 
 import { getIdFieldName } from "../../configs/handbooksConfig";
 
@@ -48,16 +49,25 @@ export function HandbookManager({ handbookName }) {
   );
 
   // Управление данными
-  const handleCreate = (values) => {
-    console.log("Запись создана", values);
+  const handleCreate = async (values) => {
+    await handbooksApi.create(handbookName, values);
+    response.refetch();
   };
 
   const handleUpdate = (values) => {
     console.log("Запись обновлена", values);
   };
 
-  const handleDelete = () => {
-    console.log("Запись удалена", selectedRowId);
+  const handleDelete = async () => {
+    if (!selectedRow) throw new Error("Выберите запись для удаления");
+
+    await handbooksApi.delete(handbookName, selectedRow[idFieldName]);
+    setRowSelection({});
+    // После удаления последней записи страницы возвращаемся на предыдущую.
+    if (response.data.length === 1 && pagination.pageIndex > 1) {
+      setPagination((prev) => ({ ...prev, pageIndex: prev.pageIndex - 1 }));
+    }
+    response.refetch();
   };
 
   // Управление пагинацией
@@ -90,6 +100,7 @@ export function HandbookManager({ handbookName }) {
         </Button>
         <Input placeholder="Поиск..." value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} />
       </div>
+      {response.error && <p role="alert">Не удалось загрузить таблицу: {response.error.message}</p>}
       <HandbookTable
         handbookName={handbookName}
         response={response}
