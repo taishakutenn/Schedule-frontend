@@ -1,57 +1,108 @@
 .btn {
+  --btn-accent: var(--button-primary-color);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: none;
-  border-radius: 6px;
-  text-align: center;
-  transition: all 0.2s ease;
-  padding: 8px 16px;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.btn--primary {
-  background-color: var(--button-primary-color);
-  color: var(--primary-text-color);
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--btn-accent);
+  color: #101923;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
 }
 
 .btn--secondary {
-  background-color: var(--button-secondary-color);
+  --btn-accent: var(--button-secondary-color);
+  background: color-mix(in srgb, var(--btn-accent) 18%, var(--surface-background-color));
+  border-color: color-mix(in srgb, var(--primary-text-color) 14%, transparent);
   color: var(--primary-text-color);
 }
 
 .btn--success {
-  background-color: var(--button-success-color);
-  color: var(--primary-text-color);
+  --btn-accent: var(--button-success-color);
+  background: color-mix(in srgb, var(--btn-accent) 18%, var(--surface-background-color));
+  border-color: color-mix(in srgb, var(--btn-accent) 45%, transparent);
+  color: var(--success-color);
+}
+
+.btn--secondary.btn--edit {
+  --btn-accent: var(--button-primary-color);
 }
 
 .btn--danger {
-  background-color: var(--button-danger-color);
-  color: var(--primary-text-color);
+  --btn-accent: var(--button-danger-color);
+}
+
+.btn--secondary.btn--edit,
+.btn--danger {
+  background: color-mix(in srgb, var(--btn-accent) 12%, var(--surface-background-color));
+  border-color: color-mix(in srgb, var(--btn-accent) 40%, transparent);
+  color: color-mix(in srgb, var(--btn-accent) 65%, white);
+}
+
+@media (hover: hover) {
+  .btn:not(:disabled):hover {
+    background: color-mix(in srgb, var(--btn-accent) 82%, white);
+    color: #101923;
+    transform: translateY(-1px);
+  }
+
+  .btn--secondary:not(.btn--edit):not(:disabled):hover {
+    background: var(--surface-hover-color);
+    border-color: color-mix(in srgb, var(--primary-text-color) 25%, transparent);
+    color: var(--primary-text-color);
+  }
+
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand-blue-color);
+  outline-offset: 3px;
+}
+
+.btn:not(:disabled):active {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  background: color-mix(in srgb, var(--primary-text-color) 5%, var(--surface-background-color));
+  border-color: color-mix(in srgb, var(--primary-text-color) 8%, transparent);
+  color: var(--secondary-text-color);
+  cursor: not-allowed;
 }
 
 .btn--small {
-  padding: 4px 10px;
-  font-size: var(--font-size-small);
-  height: fit-content;
-}
-
-.btn--medium {
-  padding: 8px 16px;
-  font-size: var(--font-size-second);
+  min-height: 32px;
+  padding: 5px 12px;
+  font-size: 12px;
 }
 
 .btn--large {
-  padding: 12px 24px;
-  font-size: var(--font-size-base);
+  min-height: 46px;
+  padding: 12px 22px;
+  font-size: 16px;
 }
 
-.btn:not(:disabled):hover {
-  opacity: 0.7;
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+
+  .btn:not(:disabled):hover {
+    transform: none;
+  }
 }

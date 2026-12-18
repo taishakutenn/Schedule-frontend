@@ -1,7 +1,8 @@
 // isId - Является ли поле id-шником для записи
 // isRequired - Является ли поле обязательным при создании/обновлении
 // type - Тип поля, который будет рисоваться в форме (text, select, boolean)
-// isEditable - Можно ли изменять это поле при обновлении данных
+// isEditable - false запрещает изменение поля только при обновлении (update).
+//   При создании (create) поле доступно независимо от этого флага; по умолчанию true.
 // isVisible - Отображать ли поле в таблице и формах (по умолчанию true)
 // options - Статические варианты для type="select"
 // optionsSource - Источник динамических вариантов для type="select":
@@ -31,7 +32,7 @@ const cabinetsConfig = {
         labelFields: ["number"],
       },
     },
-    number: { label: "Номер кабинета", isId: false, isRequired: true },
+    number: { label: "Номер кабинета", isId: false, isRequired: true, isEditable: false },
     capacity: { label: "Вместимость", isId: false, isRequired: true },
     state: { label: "Состояние кабинета", isId: false, isRequired: false },
   },

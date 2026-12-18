@@ -96,7 +96,7 @@ export function Select({
 
   return (
     <select
-      className={`${className} customSelect`}
+      className={`${className} custom_select`}
       value={value ?? ""}
       onChange={(event) => onChange(event.target.value)}
       disabled={disabled || isLoading || Boolean(loadError)}

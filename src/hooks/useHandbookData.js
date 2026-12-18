@@ -15,9 +15,10 @@ const DEFAULT_PAGINATION = { pageIndex: DEFAULT_PAGE_INDEX, pageSize: DEFAULT_PA
  * @param {Object} [props.pagination=DEFAULT_PAGINATION] - Настройки пагинации
  * @param {number} [props.pagination.pageIndex] - Номер текущей страницы
  * @param {number} [props.pagination.pageSize] - Количество записей на странице
+ * @param {string} [props.generalSearchValue=""] - Подстрока для поиска на сервере
  * @returns {{ data: any[] | null, isLoading: boolean, error: Error | null, refetch: () => void }}
  */
-export function useHandbookData({ handbookName, pagination = DEFAULT_PAGINATION }) {
+export function useHandbookData({ handbookName, pagination = DEFAULT_PAGINATION, generalSearchValue = "" }) {
   const [data, setData] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -48,10 +49,13 @@ export function useHandbookData({ handbookName, pagination = DEFAULT_PAGINATION 
     let active = true;
 
     async function fetchHandbookData() {
+      setIsLoading(true);
+      setError(null);
       try {
         const response = await handbooksApi.getAll(handbookName, {
           page: pageIndex,
           limit: pageSize,
+          general_search_value: generalSearchValue,
         });
         if (!active) return;
         setData(response);
@@ -68,7 +72,7 @@ export function useHandbookData({ handbookName, pagination = DEFAULT_PAGINATION 
     return () => {
       active = false;
     };
-  }, [config, handbookName, pageIndex, pageSize, reloadKey]);
+  }, [config, handbookName, pageIndex, pageSize, reloadKey, generalSearchValue]);
 
   return { data, isLoading, error, refetch };
 }

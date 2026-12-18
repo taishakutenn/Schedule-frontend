@@ -9,8 +9,8 @@ import "./handbookFormModal.css";
 
 // Все проверки "можно ли редактировать поле" живут здесь
 function isFieldDisabled(field, mode) {
-  // Явный запрет на редактирование из конфига
-  if (field.isEditable === false) return true;
+  // При создании поле доступно; запрет из конфига действует только для update.
+  if (field.isEditable === false && mode === "update") return true;
   // id-поле нельзя менять у существующей записи
   if (field.isId && mode === "update") return true;
   return false;

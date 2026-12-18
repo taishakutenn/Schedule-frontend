@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useHandbookData } from "../../hooks/useHandbookData";
 import { HandbookTable } from "../HandbookTable/HandbookTable";
 import { ConfirmModal } from "../Modal/ConfirmModal";
@@ -18,11 +18,9 @@ import "./handbookManager.css";
  * @param {String} props.handbookName - Название текущего выбранного хендбука
  */
 export function HandbookManager({ handbookName }) {
-  const nextPageStr = ">";
-  const previousPageStr = "<";
-
-  // Инпут
+  // Инпут поиска
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
   // Пагинация
   const [pagination, setPagination] = useState({ pageIndex: 1, pageSize: 20 });
   // Выделенная строка таблицы в формате TanStack
@@ -34,7 +32,11 @@ export function HandbookManager({ handbookName }) {
   const [formModalMode, setFormModalMode] = useState(null);
 
   // Данные с сервера
-  const response = useHandbookData({ handbookName, pagination });
+  const response = useHandbookData({
+    handbookName,
+    pagination,
+    generalSearchValue: debouncedSearchQuery,
+  });
 
   // Получение данных из выделенной строки
   // id выделенной строки, null если ничего не выделено
@@ -79,13 +81,33 @@ export function HandbookManager({ handbookName }) {
     setPagination((prev) => ({ ...prev, pageIndex: prev.pageIndex + 1 }));
   };
 
+  // При изменении текста в поисковой строке
+  useEffect(() => {
+    if (searchQuery === debouncedSearchQuery) return;
+
+    const timer = setTimeout(() => {
+      // Применяем и введённый текст, и пустую строку для сброса поиска.
+      setDebouncedSearchQuery(searchQuery);
+      setPagination((prev) => ({ ...prev, pageIndex: 1 }));
+      setRowSelection({});
+    }, 500); // ждём 500 мс после остановки ввода текста
+
+    // Следующий символ отменяет предыдущий таймер
+    return () => clearTimeout(timer);
+  }, [searchQuery, debouncedSearchQuery]);
+
   return (
     <div className="handbook-manager">
       <div className="handbook-manager__toolbar">
         <Button btnRefName="exceptedButton" onClick={() => setFormModalMode("create")}>
           Создать
         </Button>
-        <Button btnRefName="exceptedButton" disabled={!selectedRow} onClick={() => setFormModalMode("update")}>
+        <Button
+          variant="secondary"
+          btnRefName="exceptedButton btn--edit"
+          disabled={!selectedRow}
+          onClick={() => setFormModalMode("update")}
+        >
           Изменить
         </Button>
         <Button
@@ -107,11 +129,36 @@ export function HandbookManager({ handbookName }) {
         rowSelection={rowSelection}
         onRowSelectionChange={setRowSelection}
       />
-      <div className="handbook-manager__pagination">
-        <Button onClick={handlePreviousPage}>{previousPageStr}</Button>
-        <Button disabled={true}>{pagination.pageIndex}</Button>
-        <Button onClick={handleNextPage}>{nextPageStr}</Button>
-      </div>
+      <nav className="handbook-manager__pagination" aria-label="Страницы справочника">
+        <Button
+          variant="secondary"
+          btnRefName="handbook-manager__page-arrow"
+          onClick={handlePreviousPage}
+          disabled={pagination.pageIndex === 1 || response.isLoading}
+          aria-label="Предыдущая страница"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="m14 7-5 5 5 5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Button>
+        <span className="handbook-manager__page-status" aria-live="polite" aria-atomic="true">
+          Страница{" "}
+          <span className="handbook-manager__page-current" aria-current="page">
+            {pagination.pageIndex}
+          </span>
+        </span>
+        <Button
+          variant="secondary"
+          btnRefName="handbook-manager__page-arrow"
+          onClick={handleNextPage}
+          disabled={response.isLoading || Boolean(response.error) || !response.data?.length}
+          aria-label="Следующая страница"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="m10 7 5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Button>
+      </nav>
 
       {/* Окно формы создания/редактирования записи */}
       <HandbookFormModal

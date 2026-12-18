@@ -13,14 +13,13 @@
   border-radius: 10px;
 }
 
-/* Размеры поля */
 .input--medium .input__field {
   padding-left: 5px;
-  padding-right: 25px; /* место под крестик */
+  padding-right: 25px;
 }
 
 .input--large .input__field {
-  padding: 10px 35px 10px 10px; /* справа место под крестик */
+  padding: 10px 35px 10px 10px;
 }
 
 .input--large .input__clear {

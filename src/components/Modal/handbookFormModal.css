@@ -43,7 +43,7 @@
 /* Выпадающий список в стиле поля ввода */
 .handbook-form-modal__select {
   width: 100%;
-  padding: 5px;
+  padding: 10px;
   background-color: var(--surface-background-color);
   border: 1px solid var(--surface-hover-color);
   border-radius: 10px;
